@@ -1,0 +1,46 @@
+version: '3.9'
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    working_dir: /workspace
+    command: sh -c "pnpm install && pnpm --filter frontend dev --port 3000"
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_TELEMETRY_DISABLED=1
+    volumes:
+      - .:/workspace
+
+  lambda-mock:
+    build:
+      context: .
+      dockerfile: apps/lambda/Dockerfile
+    working_dir: /workspace
+    command: sh -c "pnpm install && pnpm --filter lambda dev"
+    ports:
+      - "4000:4000"
+    volumes:
+      - .:/workspace
+
+  localstack:
+    image: localstack/localstack:2.3
+    environment:
+      - SERVICES=apigatewayv2,dynamodb,cognito-idp,sts,iam
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN-}
+      - AWS_DEFAULT_REGION=ap-northeast-1
+    ports:
+      - "4566:4566"
+    volumes:
+      - ./localstack:/var/lib/localstack
+
+  dynamodb-admin:
+    image: aaronshaf/dynamodb-admin:latest
+    environment:
+      - DYNAMO_ENDPOINT=http://localstack:4566
+      - AWS_REGION=ap-northeast-1
+    ports:
+      - "8001:8001"
+    depends_on:
+      - localstack

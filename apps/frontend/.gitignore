@@ -1,0 +1,10 @@
+# next
+.next
+out
+
+# env
+.env.local
+.env.*.local
+
+# misc
+node_modules

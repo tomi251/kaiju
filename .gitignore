@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Frontend build/artifacts
+apps/frontend/.next
+apps/frontend/out
+apps/frontend/node_modules
+apps/frontend/.env.local
+apps/frontend/.env.*.local
+
+# Lambda build/artifacts
+apps/lambda/dist
+apps/lambda/node_modules
+apps/lambda/.env
